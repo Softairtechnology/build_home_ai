@@ -219,4 +219,38 @@ def main():
             print("+" + "-" * 15 + "+" + "-" * 10 + "+" + "-" * 10 + "+" + "-" * 15 + "+" + "-" * 35 + "+")
             for r in rooms:
                 c = f"({r['cx']}, {r['cy']})"
+                print("+" + "-" * 15 + "+" + "-" * 10 + "+" + "-" * 10 + "+" + "-" * 15 + "+" + "-" * 35 + "+")
+            for r in rooms:
+                c = f"({r['cx']}, {r['cy']})"
+                print(f"| {r['name']:<13} | {r['w']:<8} | {r['l']:<8} | {c:<13} | {r['logic']:<33} |")
+            print("+" + "-" * 15 + "+" + "-" * 10 + "+" + "-" * 10 + "+" + "-" * 15 + "+" + "-" * 35 + "+")
+
+            draw_coordinate_map_clean(rooms, L, D)
+            export_drawio(rooms, L, D)
+
+
+            room_details = ", ".join(
+                f"{r['name']} ({r['w']}x{r['l']}) at {r['cx']},{r['cy']}"
+                for r in rooms
+            )
+            print(f"\nMAP 2: AI ARCHITECTURAL INTERPRETATION")
+            try:
+                prompt = (
+                    f"Draw a clear ASCII floor plan for a {L}x{D} ft plot. "
+                    f"Rooms: {room_details}. "
+                    f"Use # for walls. Show doors. Return ASCII only."
+                )
+                response = model.generate_content(prompt)
+                print(response.text)
+            except Exception:
+                print("API limit reached. ASCII map above shown as primary reference.")
+
+            if input(f"\n{BOLD}Generate another variation? (y/n): {END}").lower() != 'y':
+                break
+
+        except Exception as e:
+            print(f"System Error: {e}")
+
+if __name__ == "__main__":
+    main()
                 
